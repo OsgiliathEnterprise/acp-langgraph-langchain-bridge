@@ -1,4 +1,4 @@
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import java.math.BigDecimal
 
 plugins {
     alias(libs.plugins.springBoot)
@@ -61,6 +61,28 @@ tasks.named<JacocoReport>("jacocoTestReport") {
         csv.required.set(false)
     }
 }
+
+tasks.named<JacocoCoverageVerification>("jacocoTestCoverageVerification") {
+    dependsOn(tasks.named("test"))
+    violationRules {
+        rule {
+            limit {
+                counter = "LINE"
+                value = "COVEREDRATIO"
+                minimum = BigDecimal("0.80")
+            }
+        }
+    }
+}
+
+tasks.named("check") {
+    dependsOn(tasks.named("jacocoTestCoverageVerification"))
+}
+
+tasks.named("sonar") {
+    dependsOn(tasks.named("jacocoTestCoverageVerification"))
+}
+
 // Override Spring Boot's JUnit version to match Cucumber requirements
 ext {
     set("junit-jupiter.version", libs.versions.junitJupiter.get())
